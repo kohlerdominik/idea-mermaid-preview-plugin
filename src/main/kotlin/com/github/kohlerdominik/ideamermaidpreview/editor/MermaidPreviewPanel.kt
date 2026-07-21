@@ -3,6 +3,7 @@ package com.github.kohlerdominik.ideamermaidpreview.editor
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.event.DocumentEvent
@@ -40,7 +41,10 @@ class MermaidPreviewPanel(
     
     @Volatile
     private var isPageLoaded = false
-    
+
+    @Volatile
+    private var disposed = false
+
     val component: JComponent
         get() = panel
     
@@ -77,19 +81,39 @@ class MermaidPreviewPanel(
     private fun scheduleBrowserInit() {
         if (browser != null) return
 
-        ApplicationManager.getApplication().invokeLater({
-            if (Disposer.isDisposed(this) || browser != null) return@invokeLater
-            if (!JBCefApp.isSupported()) return@invokeLater
+        ApplicationManager.getApplication().executeOnPooledThread {
+            // Resolve and read the HTML resource off the EDT, since this involves
+            // classloader/disk I/O that must not block the UI thread.
+            val resource = javaClass.getResource("/mermaid/index.html")
+            val html: String
+            val baseUrl: String?
+            if (resource != null) {
+                // Use the resource URL as the base URL so that relative paths (like mermaid.min.js) resolve correctly
+                html = resource.readText()
+                baseUrl = resource.toExternalForm()
+            } else {
+                html = createDefaultHtml()
+                baseUrl = null
+            }
 
-            val createdBrowser = JBCefBrowser()
-            browser = createdBrowser
-            panel.add(createdBrowser.component, BorderLayout.CENTER)
-            panel.revalidate()
-            panel.repaint()
+            ApplicationManager.getApplication().invokeLater({
+                if (disposed || browser != null) return@invokeLater
+                if (!JBCefApp.isSupported()) return@invokeLater
 
-            registerLoadHandler(createdBrowser)
-            loadHtmlContent(createdBrowser)
-        }, ModalityState.any())
+                val createdBrowser = JBCefBrowser()
+                browser = createdBrowser
+                panel.add(createdBrowser.component, BorderLayout.CENTER)
+                panel.revalidate()
+                panel.repaint()
+
+                registerLoadHandler(createdBrowser)
+                if (baseUrl != null) {
+                    createdBrowser.loadHTML(html, baseUrl)
+                } else {
+                    createdBrowser.loadHTML(html)
+                }
+            }, ModalityState.any())
+        }
     }
 
     private fun registerLoadHandler(cefBrowser: JBCefBrowser) {
@@ -107,13 +131,15 @@ class MermaidPreviewPanel(
      * Render the current document content in the browser.
      */
     private fun renderCurrentContent(document: Document) {
+        if (disposed) return
         val activeBrowser = browser ?: run {
             scheduleBrowserInit()
             return
         }
         if (!isPageLoaded) return
 
-        val escapedContent = document.text
+        val text = ReadAction.compute<String, RuntimeException> { document.text }
+        val escapedContent = text
             .replace("\\", "\\\\")
             .replace("`", "\\`")
             .replace("$", "\\$")
@@ -133,19 +159,6 @@ class MermaidPreviewPanel(
     private fun getTheme(): String {
         val background = EditorColorsManager.getInstance().globalScheme.defaultBackground
         return if (ColorUtil.isDark(background)) "dark" else "default"
-    }
-    
-    /**
-     * Load the HTML content with Mermaid.js.
-     */
-    private fun loadHtmlContent(cefBrowser: JBCefBrowser) {
-        val resource = javaClass.getResource("/mermaid/index.html")
-        if (resource != null) {
-            // Use the resource URL as the base URL so that relative paths (like mermaid.min.js) resolve correctly
-            cefBrowser.loadHTML(resource.readText(), resource.toExternalForm())
-        } else {
-            cefBrowser.loadHTML(createDefaultHtml())
-        }
     }
     
     /**
@@ -196,7 +209,7 @@ class MermaidPreviewPanel(
     }
     
     override fun dispose() {
-        updateAlarm.cancelAllRequests()
+        disposed = true
         browser?.let { Disposer.dispose(it) }
     }
 

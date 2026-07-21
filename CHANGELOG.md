@@ -18,6 +18,8 @@
 ### Fixed
 - Fixed critical crash when opening Mermaid files (AsyncFileEditorProvider implementation)
 - Plugin name changed from "idea-mermaid-preview" to "Mermaid Preview" to comply with JetBrains guidelines
+- Moved preview HTML resource loading off the EDT to a background thread, fixing a blocking I/O violation during browser initialization
+- Wrapped document access in read actions and fixed disposal-order issues (Alarm double-cancellation, unreliable disposed-state check)
 
 ### Removed
 - Template demo files (MyBundle.kt, MyBundle.properties)
