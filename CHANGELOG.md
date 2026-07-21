@@ -3,6 +3,8 @@
 # Mermaid Preview Changelog
 
 ## [Unreleased]
+
+## [0.0.1] - 2026-07-21
 ### Added
 - Mermaid file type registration for .mmd and .mermaid extensions
 - Split-view editor with text editor on left and live preview on right
@@ -24,3 +26,6 @@
 ### Removed
 - Template demo files (MyBundle.kt, MyBundle.properties)
 - Unused resource-bundle configuration
+
+[Unreleased]: https://github.com/kohlerdominik/idea-mermaid-preview-plugin/compare/0.0.1...HEAD
+[0.0.1]: https://github.com/kohlerdominik/idea-mermaid-preview-plugin/commits/0.0.1
