@@ -93,11 +93,10 @@ CI jobs (build.yml):
 - Bug fix
 ```
 
-**Release flow**:
+**Release flow** — distributed as GitHub release assets only, NOT via JetBrains Marketplace:
 1. Publish GitHub release (manually create or use draft from build.yml)
-2. release.yml triggers on release publish: patchChangelog, publishPlugin, upload artifacts
-3. Signing requires CERTIFICATE_CHAIN, PRIVATE_KEY, PRIVATE_KEY_PASSWORD secrets
-4. Publishing requires PUBLISH_TOKEN secret
+2. release.yml triggers on release publish: patchChangelog, buildPlugin, uploads the zip as a release asset, opens a changelog PR
+3. The signing/publishing config in build.gradle.kts is unused template leftover — do not wire up Marketplace secrets
 
 ## Commit & PR Guidelines
 
