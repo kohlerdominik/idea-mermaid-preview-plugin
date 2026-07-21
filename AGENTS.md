@@ -82,7 +82,7 @@ CI jobs (build.yml):
 
 **Version & sinceBuild** — in gradle.properties:
 - `pluginVersion` — SemVer (e.g., 0.0.1); supports pre-release (e.g., 1.0.0-alpha.1)
-- `pluginSinceBuild` — minimum IntelliJ build number (e.g., 252 for 2025.2)
+- `pluginSinceBuild` — minimum IntelliJ build number (262.8117+: JCEF is a separate plugin since build 262, and plugin.xml declares `com.intellij.modules.jcef` + `intellij.platform.ui.jcef` + `intellij.libraries.jcef` — do not lower sinceBuild below 262.8117 or remove those dependencies)
 
 **Changelog** — CHANGELOG.md uses Keep a Changelog format. Maintain [Unreleased] section:
 ```markdown

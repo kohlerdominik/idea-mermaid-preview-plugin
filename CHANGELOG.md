@@ -3,6 +3,12 @@
 # Mermaid Preview Changelog
 
 ## [Unreleased]
+### Fixed
+- Declare the JCEF plugin/module dependencies required since IDE build 262 — fixes `NoClassDefFoundError: com/intellij/ui/jcef/JBCefApp` when opening Mermaid files in 2026.2 IDEs
+- Remove invalid `<url>`/`<icon>` elements from plugin.xml (flagged as "Unknown element" by the platform plugin parser)
+
+### Changed
+- Minimum supported IDE is now 2026.2 (build 262.8117); on 2025.2 – 2026.1 use plugin version 0.0.1, where JCEF is still part of the core platform
 
 ## [0.0.1] - 2026-07-21
 ### Added

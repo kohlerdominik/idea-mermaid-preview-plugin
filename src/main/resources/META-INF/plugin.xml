@@ -1,10 +1,8 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
-<idea-plugin>
+<idea-plugin url="https://github.com/kohlerdominik/idea-mermaid-preview-plugin">
     <id>com.github.kohlerdominik.ideamermaidpreview</id>
     <name>Mermaid Preview</name>
     <vendor url="https://github.com/kohlerdominik">Dominik Kohler</vendor>
-    <url>https://github.com/kohlerdominik/idea-mermaid-preview-plugin</url>
-    <icon>META-INF/pluginIcon.png</icon>
 
     <description><![CDATA[
         <p><img src="https://raw.githubusercontent.com/kohlerdominik/idea-mermaid-preview-plugin/main/docs/screenshot.png" alt="Mermaid preview screenshot"/></p>
@@ -20,6 +18,20 @@
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
+
+    <dependencies>
+        <!--
+          Since IDE build 262 (2026.2, IJPL-246446) JCEF lives in the bundled "Web Browser (JCEF)"
+          plugin instead of the core platform. Without these dependencies the JCEF classes are not
+          visible to the plugin classloader (NoClassDefFoundError: com/intellij/ui/jcef/JBCefApp).
+          - intellij.platform.ui.jcef owns com.intellij.ui.jcef.* (JBCefApp, JBCefBrowser, ...)
+          - intellij.libraries.jcef owns org.cef.* (CefBrowser, CefLoadHandlerAdapter, ...);
+            public since 262.8117 - keep pluginSinceBuild at or above that build.
+        -->
+        <plugin id="com.intellij.modules.jcef"/>
+        <module name="intellij.platform.ui.jcef"/>
+        <module name="intellij.libraries.jcef"/>
+    </dependencies>
 
     <extensions defaultExtensionNs="com.intellij">
         
